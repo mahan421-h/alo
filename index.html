@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>کلاس مجازی</title>
+<meta name="theme-color" content="#1d3631">
+<style>
+  :root {
+    --board: #1d3631;
+    --board-deep: #142622;
+    --board-line: #35564f;
+    --chalk: #f1efe6;
+    --chalk-dim: #b9c7bf;
+    --yellow: #ecc86b;
+    --red: #e58a7b;
+    --radius: 10px;
+    --font: "Vazirmatn", Tahoma, "Segoe UI", "Noto Naskh Arabic", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--board);
+    color: var(--chalk);
+    line-height: 1.8;
+  }
+  [hidden] { display: none !important; }
+
+  /* ---------- Login ---------- */
+  #login {
+    min-height: 100%;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(255,255,255,.05), transparent 55%),
+      var(--board);
+  }
+  .frame {
+    width: 100%;
+    max-width: 460px;
+    border: 3px solid #8a6b3f;          /* wooden board frame */
+    border-radius: 14px;
+    background: var(--board-deep);
+    padding: 28px 24px 24px;
+    box-shadow: 0 0 0 6px rgba(0,0,0,.18);
+  }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; font-weight: 700; letter-spacing: 0; }
+  .lead { margin: 0 0 22px; color: var(--chalk-dim); font-size: .95rem; }
+  label { display: block; margin: 14px 0 4px; font-size: .92rem; }
+  .hint { color: var(--chalk-dim); font-size: .8rem; margin: 2px 0 0; }
+  input[type=text], input[type=password] {
+    width: 100%;
+    padding: 11px 12px;
+    font: inherit;
+    color: var(--chalk);
+    background: transparent;
+    border: 1.5px solid var(--board-line);
+    border-radius: var(--radius);
+  }
+  input::placeholder { color: #7f958c; }
+  input:focus-visible, button:focus-visible, .role label:focus-within {
+    outline: 3px solid var(--yellow);
+    outline-offset: 2px;
+  }
+  .role { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+  .role label {
+    margin: 0;
+    padding: 10px 12px;
+    text-align: center;
+    border: 1.5px solid var(--board-line);
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  .role input { position: absolute; opacity: 0; pointer-events: none; }
+  .role label:has(input:checked) { background: var(--chalk); color: var(--board-deep); border-color: var(--chalk); font-weight: 700; }
+  .btn {
+    font: inherit;
+    cursor: pointer;
+    border-radius: var(--radius);
+    border: 1.5px solid var(--board-line);
+    background: transparent;
+    color: var(--chalk);
+    padding: 8px 14px;
+  }
+  .btn:hover { border-color: var(--chalk-dim); }
+  .btn.primary {
+    width: 100%;
+    margin-top: 22px;
+    padding: 12px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: #2a2412;
+  }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn.danger { color: var(--red); border-color: rgba(229,138,123,.5); }
+  .error {
+    margin-top: 16px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--red);
+    border-radius: var(--radius);
+    color: var(--red);
+    font-size: .9rem;
+  }
+  .tips { margin: 22px 0 0; padding: 14px 0 0; border-top: 1px dashed var(--board-line); color: var(--chalk-dim); font-size: .82rem; }
+  .tips p { margin: 0 0 4px; }
+
+  /* ---------- Class screen ---------- */
+  #class { height: 100dvh; display: flex; flex-direction: column; background: var(--board-deep); }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 8px 12px calc(8px) 12px;
+    padding-top: calc(8px + env(safe-area-inset-top, 0px));
+    border-bottom: 2px solid #8a6b3f;
+    background: var(--board);
+  }
+  .bar .title { font-weight: 700; margin-inline-end: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 50vw; }
+  .bar .meta { color: var(--chalk-dim); font-size: .85rem; font-variant-numeric: tabular-nums; }
+  .bar .btn { padding: 5px 12px; font-size: .88rem; }
+  #stage { flex: 1; min-height: 0; background: #000; }
+  #stage iframe { border: 0; }
+  #toast {
+    position: fixed; inset-inline: 0; bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    margin-inline: auto; width: max-content; max-width: 90vw;
+    background: var(--chalk); color: var(--board-deep);
+    padding: 8px 16px; border-radius: 999px; font-size: .9rem;
+  }
+  @media (max-width: 520px) {
+    .bar .title { max-width: 100%; flex-basis: 100%; }
+    .bar .meta { margin-inline-end: auto; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .btn { transition: border-color .15s, filter .15s; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ صفحهٔ ورود ============ -->
+<main id="login">
+  <form class="frame" id="loginForm" autocomplete="off" novalidate>
+    <h1>کلاس مجازی</h1>
+    <p class="lead">نام و نام کلاس را وارد کنید تا وارد اتاق شوید.</p>
+
+    <label for="name">نام و نام خانوادگی</label>
+    <input type="text" id="name" placeholder="مثلاً: علی رضایی" maxlength="40">
+
+    <label for="room">نام کلاس (اتاق)</label>
+    <input type="text" id="room" placeholder="مثلاً: physics-10A" maxlength="40" dir="ltr" style="text-align:right">
+    <p class="hint">بهتر است انگلیسی و بدون فاصله باشد. هر کس نام اتاق را بداند می‌تواند وارد شود، پس نام یکتا انتخاب کنید.</p>
+
+    <label>نقش شما</label>
+    <div class="role">
+      <label><input type="radio" name="role" value="student" checked> دانش‌آموز</label>
+      <label><input type="radio" name="role" value="teacher"> معلم</label>
+    </div>
+
+    <label for="pass">رمز کلاس (اختیاری)</label>
+    <input type="password" id="pass" placeholder="در صورت نیاز" maxlength="40" dir="ltr" style="text-align:right">
+    <p class="hint">معلم رمز را تعیین می‌کند و دانش‌آموزان هنگام ورود آن را وارد می‌کنند.</p>
+
+    <div id="loginError" class="error" role="alert" hidden></div>
+
+    <button type="submit" class="btn primary">ورود به کلاس</button>
+
+    <div class="tips">
+      <p>پیش از ورود، اجازهٔ دسترسی به دوربین و میکروفون را بدهید.</p>
+      <p>اگر صدای شما قطع و وصل می‌شود، از هدفون استفاده کنید.</p>
+    </div>
+  </form>
+</main>
+
+<!-- ============ صفحهٔ کلاس ============ -->
+<section id="class" hidden>
+  <div class="bar">
+    <span class="title" id="classTitle"></span>
+    <span class="meta" id="count">۱ نفر</span>
+    <span class="meta" id="timer" aria-label="مدت کلاس">00:00</span>
+    <button class="btn" id="copyLink" type="button">کپی لینک دعوت</button>
+    <button class="btn" id="newTab" type="button">باز کردن در تب جدید</button>
+    <button class="btn danger" id="leave" type="button">خروج</button>
+  </div>
+  <div id="stage"></div>
+</section>
+
+<div id="toast" role="status" hidden></div>
+
+<script>
+/* ==========================================================
+   تنظیمات — این بخش را مطابق نیاز خودتان تغییر دهید
+   ========================================================== */
+const CONFIG = {
+  // سرور جیتسی. می‌توانید به سرور شخصی خودتان تغییر دهید.
+  domain: "meet.jit.si",
+
+  // پیشوند نام اتاق‌ها. حتماً آن را به یک عبارت یکتا و مخصوص مدرسهٔ خودتان تغییر دهید
+  // تا اتاق شما با اتاق دیگران یکی نشود.
+  roomPrefix: "my-school-class-",
+
+  // دانش‌آموزان با میکروفون خاموش وارد شوند؟
+  studentsStartMuted: true
+};
+
+/* ---------- ابزارها ---------- */
+const $ = id => document.getElementById(id);
+const toFa = n => String(n).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+let api = null, timerId = null, startedAt = 0, current = null;
+
+function cleanRoom(s) {
+  return s.trim().replace(/\s+/g, "-").replace(/[^\p{L}\p{N}_-]/gu, "").slice(0, 40);
+}
+function showError(msg) {
+  const el = $("loginError");
+  el.textContent = msg;
+  el.hidden = !msg;
+}
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(toast._id);
+  toast._id = setTimeout(() => (t.hidden = true), 2200);
+}
+function inviteLink(room) {
+  const url = new URL(location.href);
+  url.search = "";
+  url.hash = "";
+  url.searchParams.set("room", room);
+  return url.toString();
+}
+function loadJitsi(domain) {
+  return new Promise((resolve, reject) => {
+    if (window.JitsiMeetExternalAPI) return resolve();
+    const s = document.createElement("script");
+    s.src = `https://${domain}/external_api.js`;
+    s.async = true;
+    s.onload = resolve;
+    s.onerror = () => reject(new Error("load-failed"));
+    document.head.appendChild(s);
+  });
+}
+function safeStore(key, val) {
+  try { localStorage.setItem(key, val); } catch (e) {}
+}
+function safeLoad(key) {
+  try { return localStorage.getItem(key) || ""; } catch (e) { return ""; }
+}
+
+/* ---------- مقداردهی اولیهٔ فرم ---------- */
+(function init() {
+  const params = new URLSearchParams(location.search);
+  $("name").value = safeLoad("vc_name");
+  const room = params.get("room");
+  if (room) $("room").value = cleanRoom(room);
+  else $("room").value = safeLoad("vc_room");
+  if (params.get("role") === "teacher") document.querySelector('input[value="teacher"]').checked = true;
+})();
+
+/* ---------- ورود ---------- */
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  showError("");
+  const name = $("name").value.trim();
+  const room = cleanRoom($("room").value);
+  const role = document.querySelector('input[name="role"]:checked').value;
+  const pass = $("pass").value;
+
+  if (!name) return showError("نام خود را وارد کنید.");
+  if (!room) return showError("نام کلاس را وارد کنید (حروف، عدد و خط تیره).");
+
+  safeStore("vc_name", name);
+  safeStore("vc_room", room);
+
+  const btn = e.submitter;
+  btn.disabled = true;
+  btn.textContent = "در حال اتصال…";
+  try {
+    await loadJitsi(CONFIG.domain);
+    startClass({ name, room, role, pass });
+  } catch (err) {
+    showError("اتصال به سرویس کلاس برقرار نشد. اینترنت را بررسی کنید. اگر مشکل ادامه داشت، ممکن است سرویس برای شبکهٔ شما مسدود باشد.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "ورود به کلاس";
+  }
+});
+
+/* ---------- شروع کلاس ---------- */
+function startClass({ name, room, role, pass }) {
+  current = { name, room, role, pass };
+  const isTeacher = role === "teacher";
+  const fullRoom = CONFIG.roomPrefix + room;
+
+  $("login").hidden = true;
+  $("class").hidden = false;
+  $("classTitle").textContent = `${room} ـ ${isTeacher ? "معلم" : "دانش‌آموز"}`;
+  document.title = `کلاس ${room}`;
+
+  const buttons = ["microphone", "camera", "desktop", "chat", "raisehand",
+    "participants-pane", "tileview", "toggle-camera", "fullscreen",
+    "select-background", "settings", "hangup"];
+  if (isTeacher) buttons.splice(buttons.length - 1, 0, "mute-everyone", "mute-video-everyone", "security");
+
+  api = new JitsiMeetExternalAPI(CONFIG.domain, {
+    roomName: fullRoom,
+    parentNode: $("stage"),
+    width: "100%",
+    height: "100%",
+    userInfo: { displayName: name },
+    configOverwrite: {
+      defaultLanguage: "fa",
+      prejoinConfig: { enabled: true },
+      prejoinPageEnabled: true,
+      disableDeepLinking: true,
+      enableWelcomePage: false,
+      enableClosePage: false,
+      startWithAudioMuted: !isTeacher && CONFIG.studentsStartMuted,
+      startWithVideoMuted: false,
+      subject: room,
+      toolbarButtons: buttons
+    },
+    interfaceConfigOverwrite: {
+      SHOW_JITSI_WATERMARK: false,
+      SHOW_BRAND_WATERMARK: false,
+      MOBILE_APP_PROMO: false,
+      TOOLBAR_BUTTONS: buttons
+    }
+  });
+
+  // تعیین رمز توسط معلم پس از ورود
+  api.addListener("videoConferenceJoined", () => {
+    if (isTeacher && pass) api.executeCommand("password", pass);
+    updateCount();
+    startTimer();
+  });
+  // دانش‌آموز: اگر اتاق رمز داشته باشد
+  api.addListener("passwordRequired", () => {
+    if (pass) api.executeCommand("password", pass);
+    else {
+      const p = window.prompt("این کلاس رمز دارد. رمز را وارد کنید:");
+      if (p) api.executeCommand("password", p);
+    }
+  });
+  api.addListener("participantJoined", updateCount);
+  api.addListener("participantLeft", updateCount);
+  api.addListener("readyToClose", leaveClass);
+}
+
+function updateCount() {
+  if (!api) return;
+  try { $("count").textContent = toFa(api.getNumberOfParticipants()) + " نفر"; } catch (e) {}
+}
+function startTimer() {
+  clearInterval(timerId);
+  startedAt = Date.now();
+  timerId = setInterval(() => {
+    const s = Math.floor((Date.now() - startedAt) / 1000);
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    const pad = n => String(n).padStart(2, "0");
+    $("timer").textContent = toFa((h ? pad(h) + ":" : "") + pad(m) + ":" + pad(sec));
+  }, 1000);
+}
+
+/* ---------- خروج ---------- */
+function leaveClass() {
+  clearInterval(timerId);
+  $("timer").textContent = "00:00";
+  if (api) { try { api.dispose(); } catch (e) {} api = null; }
+  $("stage").innerHTML = "";
+  $("class").hidden = true;
+  $("login").hidden = false;
+  document.title = "کلاس مجازی";
+}
+$("leave").addEventListener("click", () => {
+  if (confirm("از کلاس خارج می‌شوید؟")) leaveClass();
+});
+
+/* ---------- دکمه‌های نوار بالا ---------- */
+$("copyLink").addEventListener("click", async () => {
+  const link = inviteLink(current.room);
+  try {
+    await navigator.clipboard.writeText(link);
+    toast("لینک دعوت کپی شد");
+  } catch (e) {
+    window.prompt("لینک دعوت را کپی کنید:", link);
+  }
+});
+// اگر نسخهٔ جاسازی‌شده محدودیت داشت، همان اتاق را مستقیم در خود جیتسی باز می‌کند
+$("newTab").addEventListener("click", () => {
+  window.open(`https://${CONFIG.domain}/${encodeURIComponent(CONFIG.roomPrefix + current.room)}`, "_blank", "noopener");
+});
+</script>
+</body>
+</html>
