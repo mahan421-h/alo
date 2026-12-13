@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>کلاس مجازی</title>
+<meta name="theme-color" content="#1d3631">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ صفحهٔ ورود ============ -->
+<main id="login">
+  <form class="frame" id="loginForm" autocomplete="off" novalidate>
+    <h1>کلاس مجازی</h1>
+    <p class="school" id="schoolName" hidden></p>
+    <p class="lead">نام و نام کلاس را وارد کنید تا وارد اتاق شوید.</p>
+
+    <label for="name">نام و نام خانوادگی</label>
+    <input type="text" id="name" placeholder="مثلاً: علی رضایی" maxlength="40">
+
+    <label for="room">نام کلاس (اتاق)</label>
+    <input type="text" id="room" placeholder="مثلاً: physics-10A" maxlength="40" dir="ltr" class="ltr-input">
+    <p class="hint">بهتر است انگلیسی و بدون فاصله باشد. هر کس نام اتاق را بداند می‌تواند وارد شود، پس نام یکتا انتخاب کنید.</p>
+
+    <label>نقش شما</label>
+    <div class="role">
+      <label><input type="radio" name="role" value="student" checked> دانش‌آموز</label>
+      <label><input type="radio" name="role" value="teacher"> معلم</label>
+    </div>
+
+    <div id="pinWrap" hidden>
+      <label for="pin">رمز معلم</label>
+      <input type="password" id="pin" maxlength="40" dir="ltr" class="ltr-input">
+    </div>
+
+    <label for="pass">رمز کلاس (اختیاری)</label>
+    <input type="password" id="pass" placeholder="در صورت نیاز" maxlength="40" dir="ltr" class="ltr-input">
+    <p class="hint">معلم رمز را تعیین می‌کند و دانش‌آموزان هنگام ورود آن را وارد می‌کنند.</p>
+
+    <div id="loginError" class="error" role="alert" hidden></div>
+
+    <button type="submit" class="btn primary">ورود به کلاس</button>
+
+    <div class="tips">
+      <p>پیش از ورود، اجازهٔ دسترسی به دوربین و میکروفون را بدهید.</p>
+      <p>اگر صدای شما قطع و وصل می‌شود، از هدفون استفاده کنید.</p>
+    </div>
+  </form>
+</main>
+
+<!-- ============ صفحهٔ کلاس ============ -->
+<section id="class" hidden>
+  <div class="bar">
+    <span class="title" id="classTitle"></span>
+    <span class="meta" id="barCd" hidden></span>
+    <span class="meta" id="count">۱ نفر</span>
+    <span class="meta" id="timer" aria-label="مدت کلاس">00:00</span>
+    <button class="btn student-only" id="fbOk" type="button">متوجه شدم</button>
+    <button class="btn student-only" id="fbNo" type="button">متوجه نشدم</button>
+    <button class="btn" id="boardBtn" type="button" aria-pressed="false">تخته</button>
+    <button class="btn teacher-only" id="toolsBtn" type="button" aria-expanded="false" aria-controls="tools">ابزار معلم</button>
+    <button class="btn" id="copyLink" type="button">کپی لینک دعوت</button>
+    <button class="btn" id="newTab" type="button">تب جدید</button>
+    <button class="btn danger" id="leave" type="button">خروج</button>
+  </div>
+
+  <div class="announce" id="announce" hidden role="alert">
+    <span class="an-text" id="anText"></span>
+    <a class="btn small" id="anLink" target="_blank" rel="noopener noreferrer" hidden>باز کردن لینک</a>
+    <button class="btn small" id="anClose" type="button">بستن</button>
+  </div>
+
+  <div class="workspace" id="workspace">
+    <div id="stage"></div>
+
+    <!-- تختهٔ مشترک -->
+    <section id="board" hidden aria-label="تختهٔ مشترک" data-can-draw="0">
+      <div class="board-bar">
+        <div class="grp draw" id="wbTools">
+          <button type="button" class="chip on" data-tool="pen">قلم</button>
+          <button type="button" class="chip" data-tool="line">خط</button>
+          <button type="button" class="chip" data-tool="rect">مستطیل</button>
+          <button type="button" class="chip" data-tool="ell">بیضی</button>
+          <button type="button" class="chip" data-tool="eraser">پاک‌کن</button>
+        </div>
+        <div class="grp draw" id="wbColors"></div>
+        <div class="grp draw">
+          <select id="wbWidth" aria-label="ضخامت">
+            <option value="3">نازک</option>
+            <option value="6" selected>متوسط</option>
+            <option value="12">ضخیم</option>
+          </select>
+          <button type="button" class="chip" id="wbUndo">برگردان</button>
+        </div>
+        <div class="grp">
+          <button type="button" class="chip" id="wbSave">ذخیرهٔ تصویر</button>
+          <button type="button" class="chip teacher-only" id="wbClear">پاک کردن همه</button>
+          <label class="chk teacher-only"><input type="checkbox" id="wbPerm"> همه بتوانند بنویسند</label>
+          <button type="button" class="chip" id="wbClose">بستن</button>
+        </div>
+        <span class="hint" id="wbNote"></span>
+      </div>
+      <div class="board-area" id="boardArea"><canvas id="boardCanvas" width="1280" height="720"></canvas></div>
+    </section>
+
+    <!-- پنل ابزار معلم -->
+    <aside id="tools" class="teacher-only" hidden aria-label="ابزار معلم">
+      <p class="hint" id="netStatus">هنوز کسی وارد نشده است.</p>
+
+      <details open>
+        <summary>حضور و غیاب <span class="badge" id="attSummary">حاضر: ۰</span></summary>
+        <ul class="list" id="attList"></ul>
+        <button class="btn small" id="attSave" type="button">ذخیره گزارش (اکسل)</button>
+        <details class="inner">
+          <summary>فهرست دانش‌آموزان کلاس</summary>
+          <p class="hint">هر نام را در یک خط بنویسید تا غایب‌ها هم مشخص شوند. فقط روی همین دستگاه ذخیره می‌شود.</p>
+          <textarea id="rosterText" rows="6" placeholder="علی رضایی&#10;سارا محمدی"></textarea>
+          <button class="btn small" id="rosterSave" type="button">ذخیرهٔ فهرست</button>
+        </details>
+      </details>
+
+      <details open>
+        <summary>دست‌های بالا <span class="badge" id="handCount">۰</span></summary>
+        <ol class="list" id="handList"></ol>
+      </details>
+
+      <details open>
+        <summary>درک مطلب</summary>
+        <div class="fb-row">
+          <span>متوجه شدم: <b id="fbOkN">۰</b></span>
+          <span>متوجه نشدم: <b id="fbNoN">۰</b></span>
+          <button class="btn small" id="fbReset" type="button">صفر کن</button>
+        </div>
+        <p class="hint" id="fbNames"></p>
+      </details>
+
+      <details>
+        <summary>پرسش زنده</summary>
+        <input type="text" id="qText" placeholder="متن پرسش" maxlength="200">
+        <div class="qopts">
+          <input type="text" id="qO0" placeholder="گزینهٔ ۱" maxlength="80">
+          <input type="text" id="qO1" placeholder="گزینهٔ ۲" maxlength="80">
+          <input type="text" id="qO2" placeholder="گزینهٔ ۳ (اختیاری)" maxlength="80">
+          <input type="text" id="qO3" placeholder="گزینهٔ ۴ (اختیاری)" maxlength="80">
+        </div>
+        <div class="row">
+          <select id="qCorrect" aria-label="پاسخ درست">
+            <option value="-1">بدون پاسخ درست</option>
+            <option value="0">گزینهٔ ۱ درست است</option>
+            <option value="1">گزینهٔ ۲ درست است</option>
+            <option value="2">گزینهٔ ۳ درست است</option>
+            <option value="3">گزینهٔ ۴ درست است</option>
+          </select>
+          <input type="number" id="qSecs" value="0" min="0" max="600" step="5" inputmode="numeric" dir="ltr" aria-label="زمان به ثانیه" class="num">
+          <span class="hint">ثانیه (۰ = نامحدود)</span>
+        </div>
+        <div class="row">
+          <button class="btn small" id="qPresetTF" type="button">درست/نادرست</button>
+          <button class="btn small" id="qPresetYN" type="button">بله/خیر</button>
+        </div>
+        <div class="row">
+          <button class="btn small primary-s" id="qSend" type="button">ارسال برای همه</button>
+          <button class="btn small" id="qEnd" type="button" hidden>پایان پرسش</button>
+          <button class="btn small" id="qExport" type="button">ذخیرهٔ نتایج</button>
+        </div>
+        <div id="qLive"></div>
+      </details>
+
+      <details>
+        <summary>اعلان به کلاس</summary>
+        <textarea id="anInput" rows="3" maxlength="500" placeholder="مثلاً: صفحهٔ ۴۲ کتاب را باز کنید"></textarea>
+        <input type="text" id="anUrl" dir="ltr" class="ltr-input" placeholder="لینک (اختیاری) https://...">
+        <button class="btn small" id="anSend" type="button">ارسال اعلان</button>
+      </details>
+
+      <details>
+        <summary>انتخاب تصادفی</summary>
+        <p class="hint">یکی از دانش‌آموزان حاضر را برای پاسخ دادن انتخاب می‌کند.</p>
+        <button class="btn small" id="pickBtn" type="button">انتخاب کن</button>
+      </details>
+
+      <details>
+        <summary>زمان‌سنج</summary>
+        <div class="row">
+          <input type="number" id="cdMin" value="5" min="1" max="180" step="1" inputmode="numeric" aria-label="مدت به دقیقه" dir="ltr" class="num">
+          <span>دقیقه</span>
+          <button class="btn small" id="cdStart" type="button">شروع</button>
+          <button class="btn small" id="cdStop" type="button">توقف</button>
+        </div>
+        <div class="cd-show" id="cdShow">۰۰:۰۰</div>
+      </details>
+    </aside>
+  </div>
+</section>
+
+<!-- پرسش زنده (دانش‌آموز) -->
+<div id="quizModal" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="quizQ">
+  <div class="frame quiz-card">
+    <p class="hint" id="quizTimer"></p>
+    <h2 id="quizQ"></h2>
+    <div id="quizOpts" class="quiz-opts"></div>
+    <p class="hint" id="quizMsg"></p>
+    <div class="row center"><button class="btn" id="quizHide" type="button">بستن</button></div>
+  </div>
+</div>
+
+<!-- انتخاب تصادفی -->
+<div id="picker" class="overlay" hidden role="dialog" aria-modal="true" aria-label="انتخاب تصادفی">
+  <div class="frame pick-card">
+    <p class="hint">نوبت پاسخ دادن با:</p>
+    <div id="pickName" class="pick-name" aria-live="polite">؟</div>
+    <p class="hint" id="pickInfo"></p>
+    <div class="row center">
+      <button class="btn" id="pickAgain" type="button">نفر بعدی</button>
+      <button class="btn" id="pickClose" type="button">بستن</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" hidden></div>
+
+<script src="js/config.js"></script>
+<script src="js/util.js"></script>
+<script src="js/net.js"></script>
+<script src="js/attendance.js"></script>
+<script src="js/whiteboard.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
