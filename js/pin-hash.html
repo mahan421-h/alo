@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ساخت هش رمز معلم</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<main id="login">
+  <div class="frame">
+    <h1>ساخت هش رمز معلم</h1>
+    <p class="lead">رمز را بنویسید تا متن هش آن ساخته شود. این متن را در فایل <b dir="ltr">js/config.js</b> جلوی <b dir="ltr">teacherPinHash</b> بگذارید. خود رمز جایی ذخیره یا فرستاده نمی‌شود.</p>
+    <label for="pin">رمز معلم</label>
+    <input type="text" id="pin" dir="ltr" class="ltr-input" autocomplete="off">
+    <button class="btn primary" id="go" type="button">بساز</button>
+    <label for="out">هش</label>
+    <input type="text" id="out" dir="ltr" class="ltr-input" readonly>
+    <p class="hint" id="msg"></p>
+  </div>
+</main>
+<script>
+document.getElementById("go").addEventListener("click", async () => {
+  const pin = document.getElementById("pin").value.trim();
+  const msg = document.getElementById("msg");
+  if (!pin) { msg.textContent = "رمز را بنویسید."; return; }
+  if (!(window.crypto && crypto.subtle)) { msg.textContent = "این صفحه باید با https (یا از روی GitHub Pages) باز شود."; return; }
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pin));
+  const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  const out = document.getElementById("out");
+  out.value = hex;
+  out.select();
+  msg.textContent = "ساخته شد. آن را کپی کنید.";
+});
+</script>
+</body>
+</html>
